@@ -6,34 +6,65 @@ import { Badge } from "@/components/ui/badge";
 import { motion } from "motion/react";
 import { Briefcase, GraduationCap, MapPin, Calendar, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-const experience = [
+const experience: {
+  company: string;
+  role: string;
+  period?: string;
+  description: ReactNode;
+  link?: string;
+}[] = [
   {
     company: "Nirva Health",
-    role: "Visual Designer",
-    period: "2025 - Present",
-    description: "Crafted intuitive UI designs and visual assets for the brand.",
+    role: "Visual Designer (Full-time)",
+    period: "Feb 2025 - Present",
+    description: (
+      <>
+        Creating marketing creatives: Instagram carousels, emails, landing pages, brochures, and short-form video. Also shaping{" "}
+        <Link
+          href="https://drive.google.com/file/d/1gCKT6Pek0UFoE4uhLHN3ssx-sb7jNUlR/view?usp=sharing"
+          target="_blank"
+          className="text-foreground underline underline-offset-4 hover:text-primary transition-colors"
+        >
+          RemediLabs
+        </Link>{" "}
+        from architecture to final UI.
+      </>
+    ),
     link: "https://www.nirvahealth.com/",
+  },
+  {
+    company: "Office Paglu",
+    role: "Co-founder",
+    period: "Feb 2026 - Present",
+    description: "A print-on-demand tee brand for office people. I own the storefront, branding, and marketing.",
+    link: "https://officepaglu.com/",
+  },
+  {
+    company: "LearnNextDoor",
+    role: "Visual Designer (Freelance)",
+    period: "May 2026 - Jun 2026",
+    description: "Owned phase 1 of a hyperlocal class discovery platform, from user flows to UI.",
   },
   {
     company: "Playto",
     role: "UI/UX Designer (Freelance)",
-    period: "2025",
-    description: "Led end-to-end design from architecture to web app.",
+    period: "May 2025 - Dec 2025",
+    description: "Built the design language and prototypes for a mobile-first creator learning platform.",
     link: "https://www.playto.so/",
   },
   {
     company: "Bumbi",
     role: "UI/UX Designer (Freelance)",
-    period: "2024 - 2025",
-    description: "Solo product and brand designer. Built identity, architecture, and mobile UI from vision to launch.",
-    link: "", 
+    period: "Dec 2024 - Jan 2025",
+    description: "Created the brand identity and full UI system for a social community app.",
   },
   {
     company: "Marcadors Marketing",
-    role: "Motion Graphic Designer",
-    period: "2023",
-    description: "Designed motion graphics and animated assets to elevate client social campaigns",
+    role: "Motion Graphics Designer (Internship)",
+    period: "Jan 2023 - May 2023",
+    description: "Animated motion graphics and videos for client social campaigns.",
     link: "https://www.marcadors.com/",
   },
 ];
@@ -43,14 +74,16 @@ const education = [
     degree: "Bachelors in Fine Arts, Animation",
     institution: "Amity University Noida",
     period: "2020 - 2024",
-    note: "",
+    note: "Motion Graphics, Video Editing & Graphic Illustration | CGPA 8.90",
   },
 ];
 
 const skills = [
-  { category: "Design", items: ["Figma", "Primere Pro", "Illustrator", "Photoshop"] },
-  { category: "Animation", items: ["After Effects", "Lottie Animations"] },
-  { category: "Others", items: ["UX Research & Planning", "Wireframing & User Flows", "Interaction Design", "Hi-Fidelity Prototyping", "Design-to-Dev Collab"] },
+  { category: "UX & Product Design", items: ["Wireframing", "User Flows", "Interaction Design", "UX Research & Planning", "Hi-Fi Prototyping", "Design Systems"] },
+  { category: "Visual & Brand", items: ["Brand Identity", "Typography", "Social Media Design", "Pitch Decks", "Graphic Illustration"] },
+  { category: "Motion", items: ["Motion Graphics", "Video Editing", "Lottie Animations"] },
+  { category: "Collaboration", items: ["Design-to-Dev Handoff", "Cross-functional Communication"] },
+  { category: "Tools", items: ["Figma", "Framer", "After Effects", "Photoshop", "Mixpanel", "Microsoft Clarity", "Higgsfield", "Nano Banana Pro"] },
 ];
 
 export function About() {
@@ -60,7 +93,7 @@ export function About() {
         <SectionHeader
           number="02"
           title="About Me"
-          subtitle="A blend of research, design, and development expertise."
+          subtitle="Designer by day, co-founder of a tee brand the rest of the time."
         />
 
         <div className="grid lg:grid-cols-3 gap-8">
@@ -87,7 +120,7 @@ export function About() {
                     transition={{ delay: index * 0.1 }}
                     className="group"
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row items-start justify-between gap-2 sm:gap-4">
                       <div>
                         {exp.link ? <Link
                           href={exp.link}
@@ -100,9 +133,11 @@ export function About() {
                         <p className="text-muted-foreground">{exp.role}</p>
                         <p className="text-sm text-muted-foreground mt-1">{exp.description}</p>
                       </div>
-                      <Badge variant="outline" className="shrink-0">
-                        {exp.period}
-                      </Badge>
+                      {exp.period && (
+                        <Badge variant="outline" className="shrink-0 whitespace-nowrap">
+                          {exp.period}
+                        </Badge>
+                      )}
                     </div>
                   </motion.div>
                 ))}
@@ -125,7 +160,7 @@ export function About() {
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row items-start justify-between gap-2 sm:gap-4">
                       <div>
                         <h4 className="text-lg font-semibold">{edu.degree}</h4>
                         <p className="text-muted-foreground">{edu.institution}</p>
@@ -135,7 +170,7 @@ export function About() {
                           </Badge>
                         )}
                       </div>
-                      <Badge variant="outline" className="shrink-0">
+                      <Badge variant="outline" className="shrink-0 whitespace-nowrap">
                         {edu.period}
                       </Badge>
                     </div>

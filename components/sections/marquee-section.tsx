@@ -4,13 +4,10 @@ import { Marquee } from "@/components/ui/marquee";
 import { cn } from "@/lib/utils";
 
 const skills = [
-  "Adobe XD",
   "Figma",
-  "Sketch",
   "Adobe After Effects",
   "Adobe Illustrator",
   "Adobe Photoshop",
-  "Cinema 4D",
   "Prototyping",
 ];
 
@@ -20,7 +17,7 @@ const domains = [
   "Interaction Design",
   "Motion Graphics",
   "2D Animation",
-  "3D Animation",
+  "Video Editing",
   "Branding",
   "Design Systems",
 ];

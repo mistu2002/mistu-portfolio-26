@@ -26,7 +26,7 @@ export function Projects({ projects, tags }: ProjectsProps) {
         <SectionHeader
           number="01"
           title="Selected Work"
-          subtitle="A collection of projects I've worked on, from UI/UX design to 3D animations."
+          subtitle="A collection of projects I've worked on, from UI/UX design to brand identity."
         />
 
         {tags?.length > 0 && (
@@ -97,7 +97,7 @@ export function ProjectsSkeleton() {
         <SectionHeader
           number="01"
           title="Selected Work"
-          subtitle="A collection of projects I've worked on, from full-stack applications to design systems."
+          subtitle="A collection of projects I've worked on, from UI/UX design to brand identity."
         />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => (
