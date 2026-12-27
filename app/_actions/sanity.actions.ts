@@ -19,7 +19,8 @@ export async function getFeaturedProjects(): Promise<ProjectCard[]> {
 
 // Get single project by slug
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  return client.fetch(projectBySlugQuery, { slug });
+  // Without this, builds reuse old cached responses and edits never appear.
+  return client.fetch(projectBySlugQuery, { slug }, { next: { revalidate: 60 } });
 }
 
 // Get all project slugs for static generation
