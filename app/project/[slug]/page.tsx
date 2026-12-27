@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getProjectBySlug, getProjectSlugs } from "@/app/_actions/sanity.actions";
 import { CaseStudyHero } from "@/components/case-study/hero";
+import { HtmlExperience } from "@/components/case-study/html-experience";
 import { ProjectImages } from "@/components/case-study/project-images";
 import { RelatedProjects } from "@/components/case-study/related-projects";
 import type { Metadata } from "next";
@@ -47,8 +48,13 @@ export default async function ProjectPage({ params }: PageProps) {
   return (
     <article className="pt-20">
       <CaseStudyHero project={project} />
-      {project.projectImages && project.projectImages.length > 0 && (
-        <ProjectImages images={project.projectImages} />
+      {project.htmlExperience?.trim() ? (
+        <HtmlExperience html={project.htmlExperience} title={project.title} />
+      ) : (
+        project.projectImages &&
+        project.projectImages.length > 0 && (
+          <ProjectImages images={project.projectImages} />
+        )
       )}
       <RelatedProjects currentSlug={params.slug} />
     </article>

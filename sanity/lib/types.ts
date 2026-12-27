@@ -20,6 +20,7 @@ export interface Project {
   date?: string;
   coverImage?: SanityImage;
   projectImages?: SanityImage[];
+  htmlExperience?: string;
   video?: string;
   websiteLink?: string;
   behanceLink?: string;
