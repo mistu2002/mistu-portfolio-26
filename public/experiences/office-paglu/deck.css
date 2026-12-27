@@ -9,12 +9,8 @@ img,svg{display:block}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* Deck shell. Add class "embed" to <html> when the page around it sizes the frame to its content. */
+/* Deck shell: fills whatever frame it is in */
 .deck{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.embed,.embed body{height:auto}
-.embed .deck{height:min(56.25vw + 72px,max(440px,var(--page-height,1000px) - 104px))}
-.embed:fullscreen,.embed:fullscreen body,.embed:fullscreen .deck{height:100vh}
-.embed #fig{touch-action:pan-y}
 .stage{container:deck/size;position:relative;overflow:hidden}
 .track{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
@@ -249,6 +245,5 @@ h2{font-size:calc(var(--u)*8.6);text-wrap:balance}
   #bye{width:calc(var(--u)*80)}#bye h2{font-size:calc(var(--u)*11)}
 }
 #sticker .a{fill:var(--l1)}#sticker .b{fill:var(--l2)}.lk{--l1:var(--ink);--l2:var(--orange)}
-@media(max-width:760px){.embed:not(:fullscreen) .deck{height:min(150vw + 72px,max(560px,var(--page-height,1000px) - 88px))}}
 @media(max-width:460px){.lbl{display:none}.nav{gap:6px}.key.alt{min-width:40px}.space{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

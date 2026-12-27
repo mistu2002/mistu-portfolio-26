@@ -93,7 +93,7 @@ export default defineType({
       group: "content",
       rows: 20,
       description:
-        "Interactive case study as a self-contained HTML document (inline CSS and JS). When filled in, it is shown on the project page instead of Project Images. The frame grows to fit the content, so avoid vh units and position: fixed.",
+        "Interactive case study as a self-contained HTML document (inline CSS and JS). When filled in, it becomes the whole project page, full screen under a slim header with Back and the live link. Size the content to 100% of the height.",
     }),
     defineField({
       name: "video",

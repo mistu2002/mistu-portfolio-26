@@ -45,16 +45,21 @@ export default async function ProjectPage({ params }: PageProps) {
     notFound();
   }
 
+  if (project.htmlExperience?.trim()) {
+    return (
+      <HtmlExperience
+        html={project.htmlExperience}
+        title={project.title}
+        liveLink={project.websiteLink}
+      />
+    );
+  }
+
   return (
     <article className="pt-20">
       <CaseStudyHero project={project} />
-      {project.htmlExperience?.trim() ? (
-        <HtmlExperience html={project.htmlExperience} title={project.title} />
-      ) : (
-        project.projectImages &&
-        project.projectImages.length > 0 && (
-          <ProjectImages images={project.projectImages} />
-        )
+      {project.projectImages && project.projectImages.length > 0 && (
+        <ProjectImages images={project.projectImages} />
       )}
       <RelatedProjects currentSlug={params.slug} />
     </article>

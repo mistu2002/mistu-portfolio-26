@@ -1,110 +1,70 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface HtmlExperienceProps {
   html: string;
   title: string;
+  liveLink?: string;
 }
 
-const HEIGHT_MESSAGE = "html-experience:height";
-const MEASURE_MESSAGE = "html-experience:measure";
-const VIEWPORT_MESSAGE = "html-experience:viewport";
-const DEFAULT_HEIGHT = 800;
-// Stops runaway growth if the content sizes itself with vh units.
-const MAX_HEIGHT = 40000;
-
-// Runs inside the frame. The page can't measure a sandboxed document, so the
-// document reports its own height. In return the page shares the window height as
-// --page-height, because vh inside the frame only measures the frame itself.
-const RESIZE_SCRIPT = `<script>
-(function () {
-  function report() {
-    var height = Math.max(
-      document.documentElement.getBoundingClientRect().height,
-      document.body.getBoundingClientRect().height
-    );
-    parent.postMessage({ type: "${HEIGHT_MESSAGE}", height: Math.ceil(height) }, "*");
-  }
-  var observer = new ResizeObserver(report);
-  observer.observe(document.documentElement);
-  observer.observe(document.body);
-  addEventListener("load", report);
-  addEventListener("message", function (event) {
-    if (event.source !== parent) return;
-    if (event.data === "${MEASURE_MESSAGE}") report();
-    if (event.data && event.data.type === "${VIEWPORT_MESSAGE}") {
-      document.documentElement.style.setProperty("--page-height", event.data.height + "px");
-    }
-  });
-})();
-</script>`;
+const linkStyles =
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 function buildDocument(html: string) {
-  const doctype = /^\s*<!doctype/i.test(html) ? "" : "<!doctype html>";
-  return `${doctype}${html}${RESIZE_SCRIPT}`;
+  return /^\s*<!doctype/i.test(html) ? html : `<!doctype html>${html}`;
 }
 
-export function HtmlExperience({ html, title }: HtmlExperienceProps) {
+/** The whole project page: a slim header, then the experience fills the screen. */
+export function HtmlExperience({ html, title, liveLink }: HtmlExperienceProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = useState(DEFAULT_HEIGHT);
 
-  useEffect(() => {
-    let sharedWidth = 0;
-    let sharedHeight = 0;
-
-    function shareViewport() {
-      const { innerWidth, innerHeight } = window;
-      // Phone toolbars change the height while scrolling. Ignore that, or the
-      // frame would resize under the reader's thumb.
-      const isToolbar =
-        innerWidth === sharedWidth && Math.abs(innerHeight - sharedHeight) < 120;
-      if (!isToolbar) {
-        sharedWidth = innerWidth;
-        sharedHeight = innerHeight;
-      }
-      frameRef.current?.contentWindow?.postMessage(
-        { type: VIEWPORT_MESSAGE, height: sharedHeight },
-        "*"
-      );
-    }
-
-    function handleMessage(event: MessageEvent) {
-      if (event.source !== frameRef.current?.contentWindow) return;
-      if (event.data?.type !== HEIGHT_MESSAGE) return;
-
-      if (!sharedHeight) shareViewport();
-
-      const next = Number(event.data.height);
-      if (Number.isFinite(next) && next > 0) {
-        setHeight(Math.min(next, MAX_HEIGHT));
-      }
-    }
-
-    window.addEventListener("message", handleMessage);
-    window.addEventListener("resize", shareViewport);
-    // The frame may have loaded, and reported, before this listener existed.
-    frameRef.current?.contentWindow?.postMessage(MEASURE_MESSAGE, "*");
-
-    return () => {
-      window.removeEventListener("message", handleMessage);
-      window.removeEventListener("resize", shareViewport);
-    };
-  }, []);
+  // Hand the keyboard to the experience, so arrow keys and Enter work at once.
+  // Blur first: a frame focused before it loaded ignores a second focus().
+  const focusFrame = () => {
+    frameRef.current?.blur();
+    frameRef.current?.focus({ preventScroll: true });
+  };
+  useEffect(focusFrame, []);
 
   return (
-    <section className="py-16 md:py-24">
+    // data-full-screen hides the site's menu, footer and background (globals.css).
+    <article
+      data-full-screen
+      className="flex h-[100dvh] flex-col bg-foreground text-background"
+    >
+      <h1 className="sr-only">{title}</h1>
+      <header className="flex h-14 shrink-0 items-center justify-between px-2 md:px-4">
+        <Link href="/#projects" className={cn(linkStyles, "hover:bg-white/10")}>
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Back
+        </Link>
+        {liveLink && (
+          <a
+            href={liveLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(linkStyles, "bg-white text-foreground hover:bg-white/85")}
+          >
+            View live
+            <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
+        )}
+      </header>
       {/* No allow-same-origin: the HTML must not reach this site's cookies,
           storage or the Studio session on the same domain. */}
       <iframe
         ref={frameRef}
         title={`${title.trim()} interactive case study`}
         srcDoc={buildDocument(html)}
+        onLoad={focusFrame}
         allow="fullscreen"
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-        className="block w-full border-0"
-        style={{ height }}
+        className="block min-h-0 w-full flex-1 border-0 outline-none"
       />
-    </section>
+    </article>
   );
 }
