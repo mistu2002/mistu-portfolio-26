@@ -53,6 +53,7 @@ export const projectBySlugQuery = groq`
       alt,
       caption
     },
+    htmlExperience,
     video,
     websiteLink,
     behanceLink

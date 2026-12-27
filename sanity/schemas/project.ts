@@ -87,6 +87,15 @@ export default defineType({
       ],
     }),
     defineField({
+      name: "htmlExperience",
+      title: "HTML Experience",
+      type: "text",
+      group: "content",
+      rows: 20,
+      description:
+        "Interactive case study as a self-contained HTML document (inline CSS and JS). When filled in, it is shown on the project page instead of Project Images. The frame grows to fit the content, so avoid vh units and position: fixed.",
+    }),
+    defineField({
       name: "video",
       title: "Project Video",
       type: "url",
