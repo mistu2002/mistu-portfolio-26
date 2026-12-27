@@ -23,7 +23,11 @@ export function HtmlExperience({ html, title, liveLink }: HtmlExperienceProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
 
   // Hand the keyboard to the experience, so arrow keys and Enter work at once.
-  const focusFrame = () => frameRef.current?.focus({ preventScroll: true });
+  // Blur first: a frame focused before it loaded ignores a second focus().
+  const focusFrame = () => {
+    frameRef.current?.blur();
+    frameRef.current?.focus({ preventScroll: true });
+  };
   useEffect(focusFrame, []);
 
   return (
