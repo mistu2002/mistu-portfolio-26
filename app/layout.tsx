@@ -75,13 +75,17 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
-        <PaperBackground />
-        <CloudBackground />
-        <Navbar />
+        <div data-site-chrome className="contents">
+          <PaperBackground />
+          <CloudBackground />
+          <Navbar />
+        </div>
         <PageTransition>
           <main>{children}</main>
         </PageTransition>
-        <Footer />
+        <div data-site-chrome className="contents">
+          <Footer />
+        </div>
       </body>
     </html>
   );

@@ -174,3 +174,12 @@
 ::selection {
   @apply bg-primary text-primary-foreground;
 }
+
+/* Full-screen projects: only the experience and its own header remain */
+body:has([data-full-screen]) {
+  overflow: hidden;
+}
+
+body:has([data-full-screen]) [data-site-chrome] {
+  display: none;
+}
