@@ -1,143 +1,71 @@
-"use client";
-
-import { motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { urlFor } from "@/sanity/lib/image";
+import { ArrowLeft } from "lucide-react";
+import { Ink } from "@/components/ui/ink";
 import type { Project } from "@/sanity/lib/types";
-import { ArrowLeft, ExternalLink, Github, Figma, Play } from "lucide-react";
-import { FaBehance } from "react-icons/fa";
 
-interface CaseStudyHeroProps {
-  project: Project;
-}
+const linkStyles =
+  "inline-flex min-h-11 items-center font-semibold underline decoration-[#ffd23f] decoration-[3px] underline-offset-4 hover:text-sea";
 
-export function CaseStudyHero({ project }: CaseStudyHeroProps) {
+export function CaseStudyHero({ project }: { project: Project }) {
+  const tags = project.tags?.map((tag) => tag.trim()).join(", ");
+  const links = [
+    { href: project.behanceLink, label: "Behance" },
+    { href: project.video, label: "Video" },
+  ].filter((link) => link.href);
+
   return (
-    <section className="relative">
-      <div className="absolute inset-0 bg-grid opacity-20" />
-      <div className="gradient-blur opacity-50" />
-      
-    <div className="container mx-auto px-4 md:px-6 py-12 md:pt-20 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <Link href="/#projects">
-            <Button variant="ghost" className="mb-8 -ml-4">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to projects
-            </Button>
-          </Link>
-        </motion.div>
+    <section className="container mx-auto px-6 pt-10 md:px-10 md:pt-16">
+      <Link href="/#projects" className="inline-flex min-h-11 items-center gap-2 font-medium hover:text-sea">
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        Back to projects
+      </Link>
 
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              {project.date && (
-                <span className="text-primary font-mono text-sm mb-4 block">
-                  {project.date}
-                </span>
+      <div className="mt-6 grid items-end gap-x-16 gap-y-8 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          {project.date && <span className="year-tape">{new Date(project.date).getFullYear()}</span>}
+          <h1 className="ink page-name">
+            <Ink>{project.title.trim()}</Ink>
+          </h1>
+          {tags && (
+            <p className="ink-tags">
+              <Ink>{tags}</Ink>
+            </p>
+          )}
+        </div>
+
+        <div className="lg:pb-3">
+          {project.description && (
+            <p className="max-w-xl text-lg leading-relaxed text-foreground/80 md:text-xl">{project.description}</p>
+          )}
+          {(project.websiteLink || links.length > 0) && (
+            <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
+              {project.websiteLink && (
+                <a href={project.websiteLink} target="_blank" rel="noopener noreferrer" className="gouache-button">
+                  View live
+                </a>
               )}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold tracking-tight mb-4">
-                {project.title}
-              </h1>
-              {project.description && (
-                <p className="text-xl md:text-2xl text-muted-foreground mb-6">
-                  {project.description}
-                </p>
-              )}
-            </motion.div>
-
-            {project.tags && project.tags.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="flex flex-wrap gap-2 mb-8"
-              >
-                {project.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary">
-                    {tag}
-                  </Badge>
-                ))}
-              </motion.div>
-            )}
-
-            {project.websiteLink && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4 }}
-                className="flex flex-wrap gap-3"
-              >
-                {project.websiteLink && (
-                  <Link href={project.websiteLink} target="_blank">
-                    <Button variant="glow">
-                      <ExternalLink className="w-4 h-4" />
-                      View Live
-                    </Button>
-                  </Link>
-                )}
-                {project.behanceLink && (
-                  <Link href={project.behanceLink} target="_blank">
-                    <Button variant="outline">
-                      <FaBehance className="w-4 h-4" />
-                      Behance
-                    </Button>
-                  </Link>
-                )}
-                {project.video && (
-                  <Link href={project.video} target="_blank">
-                    <Button variant="outline">
-                      <Figma className="w-4 h-4" />
-                      Figma
-                    </Button>
-                  </Link>
-                )}
-              </motion.div>
-            )}
-          </div>
-
+              {links.map(({ href, label }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={linkStyles}>
+                  {label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      
-
       {project.video && (
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.6 }}
-          className="container mx-auto px-4 md:px-6 mt-8 md:mt-12"
-        >
-          <div className="relative aspect-video overflow-hidden rounded-2xl md:rounded-3xl bg-card">
-            <iframe
-              src={getEmbedUrl(project.video)}
-              className="absolute inset-0 w-full h-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
-        </motion.div>
+        <div className="relative mt-12 aspect-video">
+          <iframe
+            src={getEmbedUrl(project.video)}
+            title={`${project.title.trim()} video`}
+            className="absolute inset-0 h-full w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
       )}
     </section>
-  );
-}
-
-function InfoCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="p-6 rounded-xl bg-card border border-border">
-      <span className="text-sm text-muted-foreground block mb-1">{label}</span>
-      <span className="text-lg font-semibold">{value}</span>
-    </div>
   );
 }
 
@@ -154,4 +82,3 @@ function getEmbedUrl(url: string): string {
   }
   return url;
 }
-
