@@ -5,29 +5,30 @@
 @layer base {
   :root {
     /* Light theme base - Artsy/Modern */
-    --background: 35 30% 96%;        /* Fallback color */
-    --foreground: 0 0% 10%;          /* Almost Black #1A1A1A */
+    --background: 214 54% 97%;        /* Fallback color */
+    --foreground: 189 50% 10%;       /* Teal-black ink */
 
     /* Cards and surfaces */
-    --card: 35 30% 96%;              /* Transparent/Same as bg */
+    --card: 214 54% 97%;              /* Transparent/Same as bg */
     --card-foreground: 0 0% 10%;
-    --popover: 35 30% 96%;
+    --popover: 214 54% 97%;
     --popover-foreground: 0 0% 10%;
 
     /* Primary - Vibrant Blue/Purple for artsy feel */
-    --primary: 220 80% 55%;          /* Electric Blue */
+    --primary: 331 100% 62%;          /* Pink, for buttons */
+    --sea: 185 100% 22%;             /* Deep teal, for coloured words */
     --primary-foreground: 0 0% 100%;
 
     /* Secondary - Muted but visible */
-    --secondary: 35 20% 90%;         /* Darker Cream */
+    --secondary: 205 35% 91%;         /* Darker paper */
     --secondary-foreground: 0 0% 10%;
 
     /* Muted */
-    --muted: 35 20% 88%;
+    --muted: 205 30% 89%;
     --muted-foreground: 0 0% 40%;
 
     /* Accent - Pop of color (Orange?) */
-    --accent: 225 90% 60%;            /* Vibrant Orange */
+    --accent: 331 100% 62%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
@@ -35,7 +36,7 @@
 
     --border: 0 0% 70%;              /* High contrast borders */
     --input: 0 0% 10%;
-    --ring: 220 80% 55%;
+    --ring: 331 100% 62%;
 
     --radius: 0.75rem;
   }

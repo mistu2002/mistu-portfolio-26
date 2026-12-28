@@ -1,0 +1,498 @@
+/* Gouache on handmade paper: textures live in public/gouache.
+   Palette: #f5f8fc paper, #00a8b5 teal, #ff3b9a pink (buttons only), #ffd23f yellow.
+   Words use a deeper teal (--sea) because the pure teal is too faint to read. */
+.paper-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1001;
+  pointer-events: none;
+  background: url("/gouache/paper.webp") top center / 1400px auto;
+}
+.painted {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+  padding: 0.05em 0.08em 0.16em 0;
+  color: transparent;
+  background: url("/gouache/gouache-teal.webp") center / 640px auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.gouache-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 30px;
+  color: white;
+  font-size: 1.17rem; /* white on this pink needs large, bold letters */
+  font-weight: 800;
+  white-space: nowrap;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gouache-button::before {
+  content: "";
+  position: absolute;
+  inset: -3px -6px;
+  z-index: -1;
+  background: url("/gouache/gouache-pink.webp") center / 420px auto;
+  -webkit-mask: url("/gouache/brush-mask.webp") center / 100% 100%;
+  mask: url("/gouache/brush-mask.webp") center / 100% 100%;
+}
+.gouache-button:hover { transform: rotate(-1.2deg) scale(1.04); }
+.gouache-button:active { transform: scale(0.97); }
+.gouache-button-small { min-height: 44px; padding: 0 22px; }
+
+.paper-strip {
+  position: relative;
+  filter: drop-shadow(0 1px 1px rgb(20 58 68 / 0.22)) drop-shadow(0 8px 14px rgb(20 58 68 / 0.12));
+}
+.paper-strip::before {
+  content: "";
+  position: absolute;
+  inset: -5px -8px;
+  z-index: -1;
+  background: #fbfdff url("/gouache/paper.webp") center / 700px auto;
+  -webkit-mask: url("/gouache/deckle-mask.webp") center / 100% 100%;
+  mask: url("/gouache/deckle-mask.webp") center / 100% 100%;
+}
+.nav-logo {
+  display: block;
+  width: 34px;
+  height: 32px;
+  background: url("/gouache/gouache-teal.webp") center / 300px auto;
+  -webkit-mask: url("/logo-mark.webp") center / contain no-repeat;
+  mask: url("/logo-mark.webp") center / contain no-repeat;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+a:hover > .nav-logo { transform: rotate(-6deg) scale(1.08); }
+.nav-brushstroke {
+  position: absolute;
+  inset: 3px 2px;
+  z-index: -1;
+  background: #ffc9e2;
+  -webkit-mask: url("/gouache/brush-mask.webp") center / 100% 100%;
+  mask: url("/gouache/brush-mask.webp") center / 100% 100%;
+}
+
+/* ---------- Ink ---------- */
+.ink {
+  font-family: var(--font-ink), cursive;
+  font-weight: 400;
+  line-height: 1;
+  color: #005b66;
+  -webkit-text-stroke: 0.022em #005b66;
+  filter: url(#ink);
+}
+
+/* ---------- One-screen home ---------- */
+body:has([data-one-screen]) { overflow: hidden; }
+body:has([data-one-screen]) [data-site-footer] { display: none; }
+
+.work {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.work[data-dragging] { cursor: grabbing; }
+
+/* A breath of sunlight behind the preview */
+.work-wash {
+  position: absolute;
+  left: 50%;
+  top: var(--preview-y, 40%);
+  width: max(calc(var(--preview-w, 600px) * 1.7), 110vw);
+  aspect-ratio: 3 / 2;
+  background: #ffd23f;
+  opacity: 0.07;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  -webkit-mask: url("/gouache/wash.webp") center / 100% 100%;
+  mask: url("/gouache/wash.webp") center / 100% 100%;
+}
+
+/* The big preview. Each one swings around the dial's centre as it turns. */
+.work-preview {
+  position: absolute;
+  left: 50%;
+  top: var(--preview-y, 40%);
+  width: var(--preview-w, 600px);
+  height: var(--preview-h, 400px);
+  margin: calc(var(--preview-h, 400px) / -2) 0 0 calc(var(--preview-w, 600px) / -2);
+  will-change: transform, opacity;
+  -webkit-user-drag: none;
+}
+.work-preview:not([data-active]) { pointer-events: none; }
+.work-preview:focus-visible { outline: 3px solid hsl(var(--sea)); outline-offset: 6px; }
+.work-shadow {
+  position: absolute;
+  inset: 6% 2% -5%;
+  background: rgb(20 58 68 / 0.28);
+  filter: blur(22px);
+}
+.work-paper {
+  position: absolute;
+  inset: 0;
+  background: #fbfdff url("/gouache/paper.webp") center / 900px auto;
+  -webkit-mask: url("/gouache/deckle-mask.webp") center / 100% 100%;
+  mask: url("/gouache/deckle-mask.webp") center / 100% 100%;
+  will-change: transform;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.work-preview[data-active]:hover .work-paper { transform: scale(1.015) rotate(-0.5deg); }
+.work-art {
+  position: absolute;
+  inset: 3.4%;
+  overflow: hidden;
+  -webkit-mask: url("/gouache/brush-mask.webp") center / 100% 100%;
+  mask: url("/gouache/brush-mask.webp") center / 100% 100%;
+}
+.work-art img { object-fit: cover; }
+/* Paper grain over the print */
+.work-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/gouache/paper.webp") center / 700px auto;
+  mix-blend-mode: multiply;
+}
+
+/* The year, written on a strip of tape */
+.year-tape {
+  display: inline-block;
+  padding: 0.32em 0.95em 0.2em;
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-ink), cursive;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #2b2d31;
+  -webkit-text-stroke: 0.025em #2b2d31;
+  transform: rotate(-4deg);
+}
+/* The shadow stays off the text: a filter there clips the handwriting */
+.year-tape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/gouache/tape.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(20 58 68 / 0.22)) drop-shadow(0 3px 4px rgb(20 58 68 / 0.16));
+}
+.year-tape.on-photo { position: absolute; left: -10px; top: -11px; z-index: 1; transform: rotate(-9deg); }
+.work-open {
+  position: absolute;
+  right: -12px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: white;
+  filter: drop-shadow(0 3px 4px rgb(20 58 68 / 0.28));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.work-open::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/gouache/gouache-pink.webp") center / 420px auto;
+  border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+}
+.work-open { isolation: isolate; }
+.work-open svg { width: 28px; height: 28px; stroke-width: 3; }
+.work-preview:hover .work-open { transform: scale(1.12) rotate(8deg); }
+
+/* Wide screens: the name is written on the print's paper border */
+.work-caption {
+  position: absolute;
+  inset: auto 4.2% 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--caption, 80px) + 6px);
+}
+.work-caption .ink {
+  /* Leaves the middle free for the peg */
+  font-size: min(calc(var(--caption, 80px) * 0.63), calc(var(--preview-w, 800px) * 0.86 / var(--letters, 12)));
+  white-space: nowrap;
+  transform: rotate(-2deg);
+}
+.work-caption .ink-tags { max-width: 40%; margin: 0; text-align: right; transform: rotate(-2deg); }
+.work-preview:not([data-active]) :is(.work-word, .ink-tags) { animation: none; }
+@media (min-width: 860px) {
+  .work-art { inset: 22px 24px var(--caption, 80px); }
+  /* Still read out as the dial turns */
+  .work-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.ink-tags {
+  margin-top: 0.7em;
+  font-family: var(--font-ink), cursive;
+  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+  line-height: 1.25;
+  color: #005b66;
+  -webkit-text-stroke: 0.02em #005b66;
+  text-wrap: balance;
+  transform: rotate(-4deg);
+  animation: write 0.9s 0.55s cubic-bezier(0.45, 0.1, 0.4, 1) both;
+}
+/* Each word appears as if a pen were writing it */
+.work-word { display: inline-block; padding: 0.12em 0.14em 0.12em 0.06em; margin: -0.04em -0.06em; white-space: pre; animation: write 0.75s cubic-bezier(0.45, 0.1, 0.4, 1) both; }
+@keyframes write {
+  from { clip-path: inset(-30% 100% -30% -10%); }
+  to { clip-path: inset(-30% -10% -30% -10%); }
+}
+/* The dial: a loop of wool whose centre sits below the screen, with photos pegged to it */
+.work-dial {
+  position: absolute;
+  left: calc(50% - var(--dial-r, 700px));
+  top: var(--dial-top, 74%);
+  z-index: 11; /* the pegs overlap the big picture */
+  pointer-events: none;
+  width: calc(var(--dial-r, 700px) * 2);
+  height: calc(var(--dial-r, 700px) * 2);
+}
+.work-dial-wheel { position: absolute; inset: 0; will-change: transform; }
+.work-yarn {
+  position: absolute;
+  inset: -1.55%; /* the painting has a margin around the wool */
+  background: url("/gouache/yarn.webp") center / 100% 100%;
+  filter: drop-shadow(0 3px 3px rgb(20 58 68 / 0.28));
+}
+.work-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--thumb, 120px);
+  height: calc(var(--thumb, 120px) * 0.75);
+  margin-left: calc(var(--thumb, 120px) / -2);
+  transform-origin: 50% 0;
+  pointer-events: auto;
+  will-change: transform;
+}
+.work-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fbfdff;
+  -webkit-mask: url("/gouache/deckle-mask.webp") center / 100% 100%;
+  mask: url("/gouache/deckle-mask.webp") center / 100% 100%;
+}
+.work-photo img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: cover; }
+.work-photo-shadow { position: absolute; inset: 8% 2% -5%; background: rgb(20 58 68 / 0.3); filter: blur(7px); }
+.work-peg {
+  position: absolute;
+  left: 50%;
+  top: -34%;
+  width: 13.5%;
+  aspect-ratio: 104 / 302;
+  background: url("/gouache/peg.webp") center / 100% 100%;
+  filter: drop-shadow(1px 3px 2px rgb(20 58 68 / 0.35));
+  transform: translateX(-50%) rotate(var(--lean, 0deg));
+}
+.work-slot:nth-child(3n) { --lean: -4deg; }
+.work-slot:nth-child(3n + 1) { --lean: 3deg; }
+
+.sound-toggle {
+  position: absolute;
+  top: 30px;
+  right: max(16px, 2vw);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: hsl(var(--foreground) / 0.7);
+}
+.sound-toggle:hover, .sound-toggle[aria-pressed="true"] { color: hsl(var(--sea)); }
+
+/* Phones and narrow windows: the name sits under the picture */
+@media (max-width: 859px) {
+  .work-open { right: -5px; }
+  .work-caption { display: none; }
+  .work-title { position: absolute; inset: var(--text-top, 55%) 24px auto; text-align: center; pointer-events: none; }
+  .work-title h2 { font-size: min(var(--title-size, 3rem), calc((100vw - 48px) / var(--letters, 12) * 1.95)); white-space: nowrap; transform: rotate(-4deg); }
+  .ink-tags { margin-top: 0.1em; }
+}
+
+/* ---------- Project pages: everything hangs from wool ---------- */
+.page-name {
+  margin: 0.32em 0 0;
+  font-size: clamp(3.4rem, 8.5vw, 7rem);
+  transform: rotate(-2deg);
+  transform-origin: 0 100%;
+  text-wrap: balance;
+}
+.page-name + .ink-tags { margin-top: 0; }
+.wool-line {
+  height: 40px;
+  background: url("/gouache/yarn-line.webp") center / auto 40px repeat-x;
+}
+.peg {
+  position: absolute;
+  left: 50%;
+  top: -40px;
+  z-index: 1;
+  width: 23px;
+  aspect-ratio: 104 / 302;
+  background: url("/gouache/peg.webp") center / 100% 100%;
+  filter: drop-shadow(1px 3px 2px rgb(20 58 68 / 0.35));
+  transform: translateX(-50%) rotate(-3deg);
+}
+.hung-sheet {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: min(1280px, 100% - 24px);
+  margin: -18px auto 0;
+  padding: clamp(24px, 3vw, 44px) clamp(18px, 3.4vw, 52px);
+  cursor: zoom-in;
+}
+.hung-sheet::before,
+.hung-sheet::after { content: ""; position: absolute; z-index: -1; }
+.hung-sheet::before {
+  inset: 0;
+  background: #fbfdff url("/gouache/paper.webp") center top / 1100px auto;
+  --torn: url("/gouache/torn-edge.webp") left top / 30px 600px repeat-y, url("/gouache/torn-edge-right.webp") right top / 30px 600px repeat-y, linear-gradient(#000 0 0) center / calc(100% - 58px) 100% no-repeat;
+  -webkit-mask: var(--torn);
+  mask: var(--torn);
+}
+.hung-sheet::after { inset: 14px 20px 6px; z-index: -2; box-shadow: 0 6px 26px rgb(20 58 68 / 0.3); }
+.hung-sheet .peg:nth-child(1) { left: 12%; }
+.hung-sheet .peg:nth-child(2) { left: 88%; rotate: 5deg; }
+.hung-sheet:focus-visible { outline: 3px solid hsl(var(--sea)); }
+
+/* Photos on a line; narrow screens slide it sideways */
+.washing-line { margin-top: 28px; scrollbar-width: none; overflow-x: auto; scroll-snap-type: x proximity; }
+.washing-line ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(270px, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+  width: max-content;
+  min-width: 100%;
+  padding: 58px max(32px, calc(50vw - 600px)) 28px;
+  background: url("/gouache/yarn-line.webp") 0 22px / auto 40px repeat-x;
+}
+.washing-line li { scroll-snap-align: center; width: 72vw; max-width: 340px; }
+@media (min-width: 1024px) {
+  .washing-line ul { width: 100%; }
+  .washing-line li { width: auto; max-width: none; }
+}
+.hung-photo { display: block; }
+.hung-print {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  transform-origin: 50% 0;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hung-photo:hover .hung-print { transform: rotate(-2deg); }
+.hung-print .year-tape { top: auto; bottom: -10px; font-size: 1.2rem; transform: rotate(-6deg); }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  margin: 0 !important;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 80px 0 40px;
+  overflow: auto;
+  background: #fbfdff url("/gouache/paper.webp") center / 1100px auto;
+}
+.lightbox .paper-drawer-close { position: fixed; border-radius: 50%; background: #fbfdff; box-shadow: 0 2px 8px rgb(20 58 68 / 0.25); }
+
+/* The slim bar above a full-screen deck */
+.paper-bar {
+  position: relative;
+  background: #fbfdff url("/gouache/paper.webp") center / 700px auto;
+  box-shadow: 0 2px 8px rgb(20 58 68 / 0.22);
+}
+
+/* ---------- Mobile menu ---------- */
+.menu-link { position: relative; display: inline-block; padding: 0.1em 0.3em 0.16em; font-size: 4rem; }
+.menu-link .nav-brushstroke { inset: 8% -4% 4%; }
+
+/* ---------- Paper drawer ---------- */
+.paper-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(680px, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+  background: none;
+  transform: translateX(105%);
+  transition: transform 0.45s cubic-bezier(0.22, 0.9, 0.25, 1);
+  filter: drop-shadow(-8px 0 18px rgb(20 58 68 / 0.22));
+}
+.paper-drawer[data-open] { transform: none; }
+.paper-drawer::backdrop { background: rgb(0 78 88 / 0.3); opacity: 0; transition: opacity 0.45s; }
+.paper-drawer[data-open]::backdrop { opacity: 1; }
+.paper-drawer-sheet {
+  position: absolute;
+  inset: 0;
+  background: #fbfdff url("/gouache/paper.webp") center / 1100px auto;
+  -webkit-mask: url("/gouache/torn-edge.webp") left top / 60px 1200px repeat-y, linear-gradient(#000 0 0) 59px 0 no-repeat;
+  mask: url("/gouache/torn-edge.webp") left top / 60px 1200px repeat-y, linear-gradient(#000 0 0) 59px 0 no-repeat;
+}
+.paper-drawer-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 56px clamp(28px, 7vw, 64px) 64px clamp(48px, 10vw, 88px);
+}
+.paper-drawer-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.paper-drawer-scroll:focus { outline: none; }
+.paper-drawer-close:hover { color: hsl(var(--sea)); }
+.drawer-heading {
+  margin-bottom: 18px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: hsl(var(--sea));
+}
+.about-portrait { position: relative; isolation: isolate; width: min(340px, 86%); padding: 16px 0 0 18px; }
+.about-portrait::before {
+  content: "";
+  position: absolute;
+  inset: -14% -16% -18% -12%;
+  z-index: -1;
+  background: #ffd23f;
+  opacity: 0.6;
+  -webkit-mask: url("/gouache/wash.webp") center / 100% 100%;
+  mask: url("/gouache/wash.webp") center / 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-word, .ink-tags, .work-paper,
+  .paper-drawer, .paper-drawer::backdrop { transition: none; animation: none; }
+}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, DM_Sans, JetBrains_Mono, Source_Serif_4, La_Belle_Aurore } from "next/font/google";
 import "./globals.css";
+import "./gouache.css";
 import { Navbar } from "@/components/ui/navbar";
-import { Footer } from "@/components/ui/footer";
-import { CloudBackground } from "@/components/ui/cloud-background";
+import { InkFilter } from "@/components/ui/ink";
 import { PageTransition } from "@/components/ui/page-transition";
 import { PaperBackground } from "@/components/ui/paper-background";
 
@@ -22,6 +22,22 @@ const sansFont = DM_Sans({
 const monoFont = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  display: "swap",
+});
+
+// Painted titles
+const serifFont = Source_Serif_4({
+  subsets: ["latin"],
+  style: "italic",
+  weight: "600",
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const inkFont = La_Belle_Aurore({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-ink",
   display: "swap",
 });
 
@@ -71,21 +87,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable}`}
+      className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable} ${serifFont.variable} ${inkFont.variable}`}
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
         <div data-site-chrome className="contents">
+          <InkFilter />
           <PaperBackground />
-          <CloudBackground />
           <Navbar />
         </div>
         <PageTransition>
           <main>{children}</main>
         </PageTransition>
-        <div data-site-chrome className="contents">
-          <Footer />
-        </div>
       </body>
     </html>
   );

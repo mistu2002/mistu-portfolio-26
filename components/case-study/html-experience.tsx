@@ -3,16 +3,12 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface HtmlExperienceProps {
   html: string;
   title: string;
   liveLink?: string;
 }
-
-const linkStyles =
-  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 function buildDocument(html: string) {
   return /^\s*<!doctype/i.test(html) ? html : `<!doctype html>${html}`;
@@ -34,11 +30,11 @@ export function HtmlExperience({ html, title, liveLink }: HtmlExperienceProps) {
     // data-full-screen hides the site's menu, footer and background (globals.css).
     <article
       data-full-screen
-      className="flex h-[100dvh] flex-col bg-foreground text-background"
+      className="flex h-[100dvh] flex-col bg-background"
     >
       <h1 className="sr-only">{title}</h1>
-      <header className="flex h-14 shrink-0 items-center justify-between px-2 md:px-4">
-        <Link href="/#projects" className={cn(linkStyles, "hover:bg-white/10")}>
+      <header className="paper-bar flex h-16 shrink-0 items-center justify-between px-4 md:px-6">
+        <Link href="/#projects" className="inline-flex min-h-11 items-center gap-2 pr-3 font-medium hover:text-sea">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Back
         </Link>
@@ -47,10 +43,10 @@ export function HtmlExperience({ html, title, liveLink }: HtmlExperienceProps) {
             href={liveLink}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(linkStyles, "bg-white text-foreground hover:bg-white/85")}
+            className="gouache-button gouache-button-small gap-1.5"
           >
             View live
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
+            <ArrowUpRight className="h-5 w-5" strokeWidth={3} aria-hidden />
           </a>
         )}
       </header>
