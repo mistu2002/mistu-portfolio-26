@@ -38,7 +38,7 @@ const box = 'viewBox="200 110 1110 1080" aria-hidden="true"';
 const smallLogo = (ink = "#3f3590") => `<svg ${box}><path fill="#ee9a55" d="${CAP_BODY}"/><path fill="#ee9a55" d="${TASSEL}"/><path fill="${ink}" d="${FRAME}"/><path fill="${ink}" fill-rule="evenodd" d="${LEAF}"/></svg>`;
 
 /* ---------- Class art. Add a name here once assets/<name>.webp exists, and it replaces the illustrated tile. ---------- */
-const PHOTOS = Object.fromEntries(["dance", "tabla", "abacus", "guitar", "yoga", "racket", "palette", "chess", "pot"].map(k => [k, `${BASE}${k}.webp`]));
+const PHOTOS = Object.fromEntries(["dance", "tabla", "abacus", "guitar", "yoga", "racket", "palette", "chess", "pot", "mic"].map(k => [k, `${BASE}${k}.webp`]));
 const art = k => `<svg class="art" viewBox="0 0 64 64" aria-hidden="true">${CLASS_ICONS[k]}</svg>`;
 const coin = (k, w, extra = "") => `<span class="coin" style="width:${w}px;height:${w}px;${extra}">${art(k)}</span>`;
 const picture = (k, label = "", more = "") => `<span class="thumb ${more} ${PHOTOS[k] ? "photo" : ""}" ${PHOTOS[k] ? `style="background-image:url(${PHOTOS[k]})"` : ""}>${PHOTOS[k] ? "" : art(k)}${label}</span>`;
