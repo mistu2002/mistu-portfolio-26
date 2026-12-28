@@ -7,9 +7,12 @@ import {
 } from "@/sanity/lib/queries";
 import type { Project, ProjectCard } from "@/sanity/lib/types";
 
+// Without this, builds reuse old cached responses and edits never appear.
+const refresh = { next: { revalidate: 60 } };
+
 // Get all projects
 export async function getProjects(): Promise<ProjectCard[]> {
-  return client.fetch(projectsQuery);
+  return client.fetch(projectsQuery, {}, refresh);
 }
 
 // Get only featured projects
@@ -19,13 +22,12 @@ export async function getFeaturedProjects(): Promise<ProjectCard[]> {
 
 // Get single project by slug
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  // Without this, builds reuse old cached responses and edits never appear.
-  return client.fetch(projectBySlugQuery, { slug }, { next: { revalidate: 60 } });
+  return client.fetch(projectBySlugQuery, { slug }, refresh);
 }
 
 // Get all project slugs for static generation
 export async function getProjectSlugs(): Promise<string[]> {
-  return client.fetch(projectSlugsQuery);
+  return client.fetch(projectSlugsQuery, {}, refresh);
 }
 
 // =====================================

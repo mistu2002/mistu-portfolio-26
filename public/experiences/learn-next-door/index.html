@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Next Door</title>
+<meta name="claude:search" content="Interactive portfolio deck for Learn Next Door, a hyperlocal class discovery app. Seven slides in purple, lavender and orange: open the door, search a neighbourhood by distance, use a working phone prototype, publish a class, review it as admin and watch the full user flow. Also a UX showcase or clickable case study.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@600&display=swap">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div class="deck" id="deck">
+  <div class="track" id="track">
+
+    <section class="slide purple" id="s-door" aria-label="Cover">
+      <div class="doodles"></div>
+      <div class="cover">
+        <button class="door" id="door" aria-label="Open the door"></button>
+        <h1 class="mark">Learn <b>Next Door</b></h1>
+        <p class="tag">Learn your next skill next door</p>
+        <button class="btn sun" id="knock">Knock knock</button>
+      </div>
+    </section>
+
+    <section class="slide mist" id="s-near" aria-label="What is near you">
+      <div class="copy">
+        <h2>It was 400 metres away.</h2>
+        <p>The dance class, that is. You'd have joined months ago if anyone had told you it was there.</p>
+        <p class="wide">Drag the slider and see what else you've been walking past.</p>
+        <label class="range"><span>Within <output id="kmOut">0.5 km</output></span>
+          <input type="range" id="km" min="0.2" max="5" step="0.1" value="0.5" aria-label="Distance in kilometres"></label>
+        <p class="count" id="found" aria-live="polite"></p>
+      </div>
+      <div class="stage"><div class="fit" data-l="560,560,560" data-p="340,340,340"><div class="map" id="map"></div></div></div>
+    </section>
+
+    <section class="slide purple" id="s-learn" aria-label="Find a class">
+      <div class="copy">
+        <h2>Go on, find a class.</h2>
+        <p>This phone works. Tap around, or let it show you.</p>
+        <button class="btn sun" id="watch"></button>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="stage"><div class="fit phone" data-l="330,655,714" data-p="330,540,714"><div class="screen" id="app"></div><i class="finger" id="finger"></i></div></div>
+    </section>
+
+    <section class="slide sun stack" id="s-teach" aria-label="List a class">
+      <div class="copy">
+        <h2>Now you teach.</h2>
+        <p>You're brilliant at tabla and terrible at marketing. Good news, it's one form.</p>
+      </div>
+      <div class="stage"><div class="fit pair" data-l="720,486,486" data-p="350,590,640">
+        <div class="col"><p class="cap">You fill this in</p><form class="wizard" id="wizard"></form></div>
+        <div class="col"><p class="cap" id="liveCap" aria-live="polite"></p><div class="live" id="live"></div></div>
+      </div></div>
+    </section>
+
+    <section class="slide mist" id="s-admin" aria-label="Review a teacher">
+      <div class="copy">
+        <h2>Now you're the bouncer.</h2>
+        <p>Nobody gets listed until a real person checks their ID. Today that person is you.</p>
+        <p class="wide">Make the call, then watch Aryan's phone.</p>
+      </div>
+      <div class="stage"><div class="fit duo" data-l="790,610,610" data-p="350,570,640">
+        <div class="col"><p class="cap who-admin" id="capAdmin"></p>
+          <div class="window"><div class="wbar"><i></i><i></i><i></i><span>Admin portal</span></div><div class="wbody"><ul class="side" id="side"></ul><div class="review" id="review"></div></div></div></div>
+        <div class="wire" id="wire" aria-hidden="true"><i></i></div>
+        <div class="col"><p class="cap who-teacher" id="capTeacher"></p>
+          <div class="phone"><div class="screen" id="teacherPhone"></div></div></div>
+      </div></div>
+    </section>
+
+    <section class="slide lilac stack split-head" id="s-loop" aria-label="The whole loop">
+      <div class="copy"><h2>Three doors, one hallway.</h2><button class="btn" id="loopPlay"></button></div>
+      <div class="stage"><div class="fit loop" data-l="1040,470,470" data-p="350,540,640" data-stack="1.25"><div id="loop"></div></div></div>
+    </section>
+
+    <section class="slide purple" id="s-end" aria-label="The end">
+      <div class="doodles"></div>
+      <div class="cover">
+        <div class="pick" id="pick"></div>
+        <h2 id="pickSay">So, what are you learning next?</h2>
+        <button class="btn sun" id="again">Knock again</button>
+        <p class="credit">Product design by Suchismita Das. Learner, provider and admin portals, May to June 2026.</p>
+      </div>
+    </section>
+
+  </div>
+  <nav class="nav" aria-label="Slides">
+    <button id="prev" aria-label="Previous slide"></button>
+    <div class="dots" id="dots"></div>
+    <button id="full" aria-label="Full screen"></button>
+    <button id="next" aria-label="Next slide"></button>
+  </nav>
+</div>
+<script src="icons.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
