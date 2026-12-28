@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { AboutContent } from "@/components/home/about-content";
-import { ContactContent } from "@/components/home/contact-content";
 import { WorkDial } from "@/components/home/work-dial";
 import { PaperDrawer } from "@/components/ui/paper-drawer";
 import { aboutCard, projectCard } from "@/lib/work-dial";
@@ -14,7 +13,7 @@ const closeDrawer = () => {
   window.dispatchEvent(new Event("hashchange"));
 };
 
-/** One screen, no scroll: the dial of work, with drawers opened by #about and #contact. */
+/** One screen, no scroll: the dial of work, with the About drawer opened by #about. */
 export function Home({ projects }: { projects: ProjectCard[] }) {
   const hash = useHash();
   const cards = useMemo(() => [aboutCard, ...projects.map(projectCard)], [projects]);
@@ -25,9 +24,6 @@ export function Home({ projects }: { projects: ProjectCard[] }) {
       <WorkDial cards={cards} />
       <PaperDrawer open={hash === "#about"} onClose={closeDrawer} label="About Mistu">
         <AboutContent />
-      </PaperDrawer>
-      <PaperDrawer open={hash === "#contact"} onClose={closeDrawer} label="Contact">
-        <ContactContent />
       </PaperDrawer>
     </div>
   );
