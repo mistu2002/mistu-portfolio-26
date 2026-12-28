@@ -5,18 +5,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { Ink, inked } from "@/components/ui/ink";
-import { urlFor } from "@/sanity/lib/image";
-import { createPaperSound } from "@/lib/paper-sound";
-import type { DialMove } from "@/lib/work-dial";
-import type { ProjectCard } from "@/sanity/lib/types";
+import { paperSound } from "@/lib/paper-sound";
+import { goToHash } from "@/lib/use-hash";
+import type { DialCard, DialMove } from "@/lib/work-dial";
 
-const MIN_SLOTS = 24; // projects repeat around the wheel until it is full
+const MIN_SLOTS = 24; // cards repeat around the wheel until it is full
 const SWING = 58; // degrees between one preview and the next
 const NOTCHES = 2; // faint rustles per project
 const MENU_BOTTOM = 100;
 const STACKED_BELOW = 860;
 const DRAG_THRESHOLD = 6;
-const REMEMBER_KEY = "work-dial-project";
+const FIRST_PROJECT = 1; // the card before it is about Mistu
+
+/** The project you opened, so Back returns to it. A fresh visit starts at the first card. */
+let lastOpened: string | null = null;
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -26,23 +28,20 @@ const gap = (from: number, to: number, loop: number) => {
   return d > loop / 2 ? d - loop : d;
 };
 
-const tagsOf = (p: ProjectCard) => p.tags?.slice(0, 3).map((tag) => tag.trim()).join(", ");
-
-export function WorkDial({ projects }: { projects: ProjectCard[] }) {
-  const count = projects.length;
+export function WorkDial({ cards }: { cards: DialCard[] }) {
+  const count = cards.length;
   const slots = count * Math.max(1, Math.ceil(MIN_SLOTS / count));
 
   const stageRef = useRef<HTMLElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const previewRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const sound = useRef<ReturnType<typeof createPaperSound> | null>(null);
   const wake = useRef<() => void>(() => {});
-  // Positions count projects: 0 is the first, 1.5 is halfway from the second to the third.
+  // Positions count cards: 0 is the first, 1.5 is halfway from the second to the third.
   const dial = useRef({ at: 0, target: 0, speed: 0, held: false, radius: 700, swing: 1000, thumb: 120, spacing: 170 });
 
   const [active, setActive] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(paperSound.isOn);
 
   const turnBy = useCallback((amount: number) => {
     dial.current.target = Math.round(dial.current.target) + amount;
@@ -93,8 +92,8 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
       if (front !== shown) {
         setActive(mod(front, count));
         shown = front;
-        sound.current?.turn();
-      } else if (newNotch !== notch) sound.current?.brush();
+        paperSound.play("turn");
+      } else if (newNotch !== notch) paperSound.play("brush");
       notch = newNotch;
     };
 
@@ -161,7 +160,8 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
     };
 
     // Come back to the project you opened; otherwise arrive with a turn of the dial.
-    const seen = projects.findIndex((p) => p.slug.current === sessionStorage.getItem(REMEMBER_KEY));
+    const opened = cards.findIndex((c) => c.id === lastOpened);
+    const seen = opened < 0 && window.location.hash === "#projects" ? FIRST_PROJECT : opened;
     d.target = Math.max(seen, 0);
     d.at = seen >= 0 || calm ? d.target : -3;
     d.speed = 0;
@@ -174,7 +174,8 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
     resize.observe(stage);
     const onMove = (e: Event) => {
       if ((e as CustomEvent<DialMove>).detail === "first") turnTo(0);
-      else if (!calm) turnBy(count);
+      // Already there: once round, to show it all
+      else turnBy(gap(Math.round(d.target), FIRST_PROJECT, count) || count);
     };
     window.addEventListener("work-dial", onMove);
 
@@ -183,7 +184,7 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
       resize.disconnect();
       window.removeEventListener("work-dial", onMove);
     };
-  }, [count, projects, slots, turnBy, turnTo]);
+  }, [count, cards, slots, turnBy, turnTo]);
 
   // Scroll, drag, swipe and arrow keys
   useEffect(() => {
@@ -285,35 +286,22 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
     };
   }, [turnBy]);
 
-  useEffect(() => () => sound.current?.close(), []);
-
   const toggleSound = () => {
-    if (sound.current) {
-      sound.current.close();
-      sound.current = null;
-    } else {
-      sound.current = createPaperSound();
-      sound.current.turn();
-    }
-    setSoundOn(!!sound.current);
+    paperSound.toggle();
+    setSoundOn(paperSound.isOn());
   };
 
-  const project = projects[active];
-  if (!project) return null;
-
-  const remember = (p: ProjectCard) => sessionStorage.setItem(REMEMBER_KEY, p.slug.current);
-  const name = project.title.trim();
-  const tags = tagsOf(project);
+  const { id, title: name, tags } = cards[active] ?? cards[0];
 
   return (
-    <section ref={stageRef} className="work" aria-label="Projects">
+    <section ref={stageRef} className="work" aria-label="About me and my projects">
       <div className="work-wash" aria-hidden />
 
       <div className="work-dial" aria-hidden>
         <div ref={wheelRef} className="work-dial-wheel">
           <div className="work-yarn" />
           {Array.from({ length: slots }, (_, i) => {
-            const p = projects[i % count];
+            const card = cards[i % count];
             return (
               <div
                 key={i}
@@ -325,11 +313,11 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
               >
                 <span className="work-photo-shadow" />
                 <span className="work-photo">
-                  {p.coverImage?.asset && (
-                    // Tiny and already sized by Sanity, so next/image adds nothing here
+                  {card.thumb && (
+                    // Tiny and already sized, so next/image adds nothing here
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={urlFor(p.coverImage).width(320).height(240).fit("crop").auto("format").url()}
+                      src={card.thumb}
                       alt=""
                       draggable={false}
                     />
@@ -342,29 +330,35 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
         </div>
       </div>
 
-      {projects.map((p, i) => (
+      {cards.map((card, i) => (
         <Link
-          key={p._id}
+          key={card.id}
           ref={(el) => {
             previewRefs.current[i] = el;
           }}
-          href={`/project/${p.slug.current}`}
+          href={card.href}
           className="work-preview"
           data-active={i === active || undefined}
-          aria-label={`Open ${p.title.trim()}`}
+          aria-label={card.label}
           draggable={false}
           onFocus={(e) => e.currentTarget.matches(":focus-visible") && turnTo(i)}
-          onClick={() => remember(p)}
+          onClick={(e) => {
+            lastOpened = card.id;
+            if (!card.href.startsWith("#")) return;
+            e.preventDefault();
+            goToHash(card.href);
+          }}
         >
           <span className="work-shadow" />
           <span className="work-paper">
             <span className="work-art">
-              {p.coverImage?.asset && (
+              {card.image && (
                 <Image
-                  src={urlFor(p.coverImage).width(1500).height(1000).fit("crop").url()}
+                  src={card.image}
                   alt=""
                   fill
                   sizes="(max-width: 1023px) 95vw, 65vw"
+                  style={{ objectPosition: card.focus }}
                   priority={i === 0}
                   loading={i === 0 ? undefined : "eager"}
                   draggable={false}
@@ -372,20 +366,20 @@ export function WorkDial({ projects }: { projects: ProjectCard[] }) {
               )}
             </span>
             <span className="work-caption" aria-hidden>
-              <span className="ink" style={{ "--letters": p.title.trim().length } as React.CSSProperties}>
-                <span className="work-word">{inked(p.title.trim())}</span>
+              <span className="ink" style={{ "--letters": card.title.length } as React.CSSProperties}>
+                <span className="work-word">{inked(card.title)}</span>
               </span>
-              {p.tags && <span className="ink-tags">{inked(tagsOf(p) ?? "")}</span>}
+              {card.tags && <span className="ink-tags">{inked(card.tags)}</span>}
             </span>
           </span>
-          {p.date && <span className="year-tape on-photo">{new Date(p.date).getFullYear()}</span>}
+          {card.year && <span className="year-tape on-photo">{card.year}</span>}
           <span className="work-open" aria-hidden>
             <ArrowUpRight />
           </span>
         </Link>
       ))}
 
-      <div key={`title-${project._id}`} className="work-title" aria-live="polite">
+      <div key={`title-${id}`} className="work-title" aria-live="polite">
         <h2 className="ink" aria-label={name} style={{ "--letters": name.length } as React.CSSProperties}>
           {name.split(" ").map((word, i) => (
             <span key={i} aria-hidden className="work-word" style={{ animationDelay: `${120 + i * 260}ms` }}>
