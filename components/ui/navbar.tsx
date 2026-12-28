@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu } from "lucide-react";
+import { linkedin } from "@/components/home/contact-links";
 import { PaperDrawer } from "@/components/ui/paper-drawer";
 
 const navLinks = [
@@ -88,9 +89,9 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2 pr-2">
-            <Link href="/#contact" onClick={(e) => handleClick(e, "/#contact")} className="hidden md:block px-3">
+            <a href={linkedin} target="_blank" rel="noopener noreferrer" className="hidden md:block px-3">
               <span className="gouache-button gouache-button-small">Let&apos;s Talk</span>
-            </Link>
+            </a>
             
             <button
               className="md:hidden p-3 rounded-full hover:bg-secondary transition-colors"
@@ -112,9 +113,9 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link href="/#contact" onClick={(e) => handleMenuClick(e, "/#contact")} className="gouache-button ml-5 mt-8">
+          <a href={linkedin} target="_blank" rel="noopener noreferrer" className="gouache-button ml-5 mt-8">
             Let&apos;s Talk
-          </Link>
+          </a>
         </nav>
       </PaperDrawer>
     </>
