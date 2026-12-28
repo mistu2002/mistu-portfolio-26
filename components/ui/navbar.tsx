@@ -1,7 +1,7 @@
 "use client";
 
 import { moveDial } from "@/lib/work-dial";
-import { useHash } from "@/lib/use-hash";
+import { goToHash, useHash } from "@/lib/use-hash";
 import { motion, useScroll, useMotionValueEvent } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -36,9 +36,9 @@ export function Navbar() {
   const handleClick = (e: React.MouseEvent, href: string) => {
     if (pathname !== "/") return;
     e.preventDefault();
-    window.location.hash = href.slice(1);
+    goToHash(href.slice(1));
     if (href === "/") moveDial("first");
-    if (href === "/#projects") moveDial("spin");
+    if (href === "/#projects") moveDial("work");
   };
 
   const handleMenuClick = (e: React.MouseEvent, href: string) => {

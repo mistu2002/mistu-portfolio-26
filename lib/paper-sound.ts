@@ -1,5 +1,5 @@
 /** Soft paper rustles, made on the fly so there is no audio file to load. */
-export function createPaperSound() {
+function createPaperSound() {
   const context = new AudioContext();
   const output = context.createGain();
   output.gain.value = 0.3;
@@ -43,6 +43,25 @@ export function createPaperSound() {
     brush: () => play(0.22, 0.12, 3200),
     /** A page settling, when a project arrives */
     turn: () => play(0.6, 0.34, 4600),
+    /** A big sheet sliding in, when a drawer opens */
+    slide: () => play(0.75, 0.55, 4200),
     close: () => void context.close(),
   };
 }
+
+let sound: ReturnType<typeof createPaperSound> | null = null;
+
+/** One switch for the whole site: silent until the visitor turns it on. */
+export const paperSound = {
+  isOn: () => !!sound,
+  toggle() {
+    if (sound) {
+      sound.close();
+      sound = null;
+    } else {
+      sound = createPaperSound();
+      sound.turn();
+    }
+  },
+  play: (name: "brush" | "turn" | "slide") => sound?.[name](),
+};

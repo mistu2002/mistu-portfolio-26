@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { paperSound } from "@/lib/paper-sound";
 
 interface PaperDrawerProps {
   open: boolean;
@@ -19,6 +20,7 @@ export function PaperDrawer({ open, onClose, label, children }: PaperDrawerProps
     if (!dialog) return;
     if (open) {
       if (!dialog.open) dialog.showModal();
+      paperSound.play("slide");
       const frame = requestAnimationFrame(() => (dialog.dataset.open = ""));
       return () => cancelAnimationFrame(frame);
     }
